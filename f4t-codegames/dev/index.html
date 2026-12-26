@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CodeGames Local Room</title>
+    <link rel="stylesheet" href="../assets/styles.css">
+    <style>
+      body { padding: 16px; }
+      p { margin: 6px 0 12px; }
+      #room { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 12px; }
+      #room section { min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 8px; }
+      #room h2 { font-size: 1rem; }
+      #room iframe { width: 100%; height: 640px; border: 0; margin-top: 8px; }
+      #room iframe.small { width: min(100%, 245px); height: 245px; }
+    </style>
+    <script type="module" src="./room.mjs"></script>
+  </head>
+  <body>
+    <h1>CodeGames Local Room</h1>
+    <p id="instructions">Choose a clue giver and a guesser in any two panels. The other panels can watch or join at any time.</p>
+    <main id="room"></main>
+  </body>
+</html>

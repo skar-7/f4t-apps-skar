@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#141324">
+    <title>CodeGames</title>
+    <link rel="icon" href="./icon.png" type="image/png">
+    <link rel="stylesheet" href="./assets/styles.css">
+    <script type="module" src="./assets/app.mjs"></script>
+  </head>
+  <body>
+    <main class="app" id="app">
+      <header class="topbar">
+        <div class="brand"><img src="./icon.png" width="44" height="44" alt=""><h1>CodeGames</h1></div>
+        <button id="help" class="button secondary" type="button" aria-haspopup="dialog">How to play</button>
+      </header>
+      <div id="notice" class="notice" role="status" hidden></div>
+      <section id="stage" class="stage" aria-labelledby="stage-title"></section>
+      <section id="board" class="board-panel" aria-label="Word board" hidden></section>
+      <section id="teams" class="teams" aria-label="Teams" hidden></section>
+      <div id="host-tools" class="host-tools" hidden></div>
+    </main>
+    <dialog id="rules" aria-labelledby="rules-title">
+      <h2 id="rules-title">How to play</h2>
+      <p>One clue giver and one guesser can start. If a team is missing either role, players in that role on the other team fill in. First team to reveal all five of its cards wins.</p>
+      <ol>
+        <li>Clue givers can see the key. On your turn, say a one-word clue in the room, then post it with a limit of one to three guesses. The clue cannot be a word on the board.</li>
+        <li>Guessers discuss in the room and choose cards together. A matching card uses a guess. A relay card lets you continue without using one.</li>
+        <li>A blank card ends the turn. An opponent’s card also ends the turn and counts for their team. Pass any time after the clue is posted.</li>
+        <li>Change seats during play, or use Swap roles when only two people are playing. When a clue giver leaves that role, hidden card types reshuffle and the active team gets a new clue. Revealed cards stay put.</li>
+      </ol>
+      <div class="actions"><button id="rules-ok" class="button" type="button" autofocus>Got it</button></div>
+    </dialog>
+    <dialog id="end-dialog" aria-labelledby="end-title">
+      <h2 id="end-title">End this match?</h2>
+      <p>Everyone will return to the lobby and this board will be cleared.</p>
+      <div class="actions">
+        <button id="end-keep" class="button secondary" type="button" autofocus>Keep playing</button>
+        <button id="end-confirm" class="button" type="button">End match</button>
+      </div>
+    </dialog>
+  </body>
+</html>

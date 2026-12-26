@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8">
+  <title>Local participant</title>
+  <style>
+    body { margin: 0; color: #e9e9f1; font: 600 13px/22px system-ui; white-space: nowrap; }
+  </style>
+  <script type="module">
+    const id = new URLSearchParams(location.search).get('id');
+    const names = ['Remy', 'Morgan', 'Ari', 'Casey', 'Sky'];
+    document.body.textContent = names[Number(id?.split('-')[1]) - 1] ?? 'Local player';
+  </script>
+  <body></body>
+</html>
