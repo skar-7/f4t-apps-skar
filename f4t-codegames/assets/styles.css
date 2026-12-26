@@ -67,9 +67,19 @@ h1, h2, h3, h4, p { margin: 0; }
 .role-group { margin-top: 10px; padding-top: 9px; border-top: 1px solid var(--line); }
 .role-group h4 { margin-bottom: 5px; color: var(--muted); font-size: .77rem; font-weight: 600; }
 .role-group .button { font-size: .75rem; }
-.person { display: flex; flex-wrap: wrap; align-items: center; column-gap: 5px; min-width: 0; }
-.person-tag { border: 1px solid #5e5772; border-radius: 4px; padding: 1px 4px; color: #e6ddfa; font-size: .65rem; }
-.profile { flex: 1 0 68px; width: 68px; height: 22px; min-width: 0; border: 0; background: transparent; }
+.person { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.person + .person { margin-top: 2px; }
+.person + .button { margin-top: 5px; }
+.person-tag { flex: none; color: var(--muted); font-size: .68rem; white-space: nowrap; }
+.profile {
+  /* Match the profile document so the browser keeps its canvas transparent. */
+  color-scheme: light;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 22px;
+  border: 0;
+  background: transparent;
+}
 .team-footer { grid-column: 1 / -1; }
 .watchers { color: var(--muted); font-size: .8rem; }
 
