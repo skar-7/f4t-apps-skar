@@ -163,3 +163,28 @@ test('the hidden black card immediately ends the match against either guessing t
     assert.match(act(actor, 'pass'), /no active match/);
   }
 });
+
+test('only the lobby host can reset or shuffle the room into playable teams', () => {
+  for (const size of [2, 3, 4, 5, 8]) {
+    const state = createLobby('room');
+    updateRoster(state, new Set(Array.from({ length: size }, (_, i) => String(i))));
+    const act = (actor, type) => applyAction(state, actor, '0', {
+      type, matchId: state.matchId, revision: state.revision, turn: state.turn,
+    });
+    assert.match(act('1', 'randomizeTeams'), /host/);
+    assert.equal(act('0', 'randomizeTeams'), null);
+    const players = [...state.players.values()];
+    for (const team of ['blue', 'red']) {
+      const seats = players.filter(p => p.team === team);
+      assert.ok(Math.abs(seats.length - size / 2) <= 0.5);
+      if (size >= 4) assert.equal(seats.filter(p => p.role === 'giver').length, 1);
+    }
+    assert.match(act('1', 'resetTeams'), /host/);
+    assert.equal(act('0', 'resetTeams'), null);
+    assert.ok(players.every(p => !p.team && p.role === 'spectator'));
+    assert.equal(act('0', 'randomizeTeams'), null);
+    assert.equal(act('0', 'start'), null);
+    assert.match(act('0', 'resetTeams'), /lobby/);
+    assert.match(act('0', 'randomizeTeams'), /lobby/);
+  }
+});

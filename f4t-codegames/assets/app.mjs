@@ -1,6 +1,6 @@
-import { TEAMS, TARGET, duoPartner, parseClue, score, turnPlayers } from './game.mjs?v=words-1';
+import { TEAMS, TARGET, duoPartner, parseClue, score, turnPlayers } from './game.mjs?v=lobby-2';
 import { local, profile } from './free4talk.mjs?v=avatars-1';
-import { startSession } from './session.mjs?v=words-1';
+import { startSession } from './session.mjs?v=lobby-2';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
@@ -73,8 +73,22 @@ function renderLobby({ state, host, minimized }) {
       focus: 'start', disabled: minimized || Boolean(missing),
     }));
   }
+  if (host) {
+    const online = state.players.filter(member => member.online);
+    actions.append(
+      button('Randomize teams', () => dispatch('randomizeTeams'), {
+        focus: 'randomize', secondary: true, disabled: minimized || online.length < 2,
+      }),
+      button('Reset teams', () => dispatch('resetTeams'), {
+        focus: 'reset', secondary: true, disabled: minimized || !online.some(member => member.team),
+      }),
+    );
+  }
   actions.append(element('span', 'lobby-status', missing || (host ? 'Ready to play' : 'Waiting for the host to start')));
   stage.append(actions);
+  if (host && !minimized) {
+    stage.append(element('p', 'detail', 'Randomize includes everyone watching. Reset clears all seats.'));
+  }
 }
 
 function renderTeams({ state, player, host, owner, minimized }) {

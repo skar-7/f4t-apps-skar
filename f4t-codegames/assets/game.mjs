@@ -131,7 +131,21 @@ export function applyAction(state, actor, owner, action, { random = Math.random 
     if (action.turn !== state.turn || (action.type !== 'clue' && action.revision !== state.revision)) {
       return 'The board changed. Try again.';
     }
-    if (action.type === 'start') {
+    if (action.type === 'resetTeams' || action.type === 'randomizeTeams') {
+      if (actor !== owner || state.phase !== 'lobby') return 'Only the host can arrange teams in the lobby.';
+      const online = [...state.players.values()].filter(member => member.online);
+      if (action.type === 'resetTeams') {
+        for (const member of online) Object.assign(member, { team: null, role: 'spectator' });
+      } else {
+        if (online.length < 2) return 'Two players are needed to randomize teams.';
+        const teams = shuffle(TEAMS, random);
+        shuffle(online, random).forEach((member, index) => {
+          member.team = teams[index % teams.length];
+          const giver = online.length >= 4 ? index < 2 : index === 0;
+          member.role = giver ? 'giver' : 'guesser';
+        });
+      }
+    } else if (action.type === 'start') {
       if (actor !== owner || state.phase !== 'lobby') return 'Only the host can start a match.';
       const { giver, guesser } = turnPlayers(state.players.values());
       if (!giver.length || !guesser.length) return 'Choose a clue giver and a guesser before starting.';
