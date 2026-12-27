@@ -97,33 +97,73 @@ h1, h2, h3, h4, p { margin: 0; }
 .clue-form input { width: min(100px, 32vw); }
 .clue-error { flex-basis: 100%; color: #ffd8bf; font-size: .8rem; }
 
-.board-panel { margin-top: 12px; }
+.board-panel {
+  margin-top: 12px;
+  padding: clamp(4px, 1vw, 9px);
+  border-radius: 12px;
+  background: linear-gradient(155deg, #114e86, #0876ae);
+}
 .word-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(4px, 1.4vw, 9px); }
 .word-card {
+  --frame: #ffd5ae;
+  --face: #ffc89b;
+  --edge: #b58a6c;
+  --caption: #452919;
   position: relative;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
+  justify-content: flex-end;
   align-items: center;
-  justify-content: center;
-  gap: 3px;
   min-width: 0;
-  min-height: clamp(55px, 12vw, 85px);
-  padding: 7px 3px;
-  border: 1px solid var(--card-edge, #f2e9dc);
-  border-bottom-width: 3px;
-  border-radius: 9px;
-  color: #211b31;
-  background: var(--card-bg, #fff7eb);
+  min-height: clamp(56px, 15vw, 106px);
+  padding: clamp(3px, 1vw, 9px);
+  border: 1px solid #ffffffab;
+  border-radius: clamp(6px, 1.6vw, 11px);
+  background: var(--frame);
+  box-shadow: 0 2px 4px #002b5866;
+  color: var(--caption);
   text-align: center;
 }
-.word-card.blue { --card-bg: var(--blue); --card-edge: #5a8cc6; }
-.word-card.red { --card-bg: var(--red); --card-edge: #c46d7b; }
-.word-card.relay { --card-bg: var(--relay); --card-edge: #60b9a0; }
-.word-card.blank { --card-bg: var(--blank); --card-edge: #9ea5bb; }
-button.word-card:hover { background: white; border-bottom-color: #c6a8ff; }
-.word { max-width: 100%; font-size: clamp(.67rem, 2.8vw, 1.05rem); font-weight: 800; overflow-wrap: anywhere; }
-.card-label { font-size: clamp(.58rem, 2.3vw, .72rem); font-weight: 650; }
-.check { position: absolute; top: 1px; right: 3px; font-size: .7rem; font-weight: 800; }
+.word-card.blue { --frame: #42cee9; --face: #009fcf; --edge: #08638c; --caption: #061e35; }
+.word-card.red { --frame: #ff9561; --face: #f6543d; --edge: #af3428; --caption: #3b0b06; }
+.word-card.relay { --frame: #83e5cd; --face: #40cfac; --edge: #167c6b; --caption: #073b30; }
+.word-card.blank { --frame: #969696; --face: #515151; --edge: #303030; --caption: white; }
+.word-card::before {
+  content: '';
+  position: absolute;
+  inset: clamp(2px, .65vw, 6px);
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  background: var(--face);
+}
+.word-card.hidden-card::before { background: linear-gradient(#ffe2c7, #ffc591); }
+.word {
+  position: relative;
+  order: 2;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: 0 2px;
+  border-radius: 3px;
+  background: white;
+  color: #101015;
+  font: 900 clamp(9px, 15cqw, 25px)/1.45 'Segoe UI', system-ui, sans-serif;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+.word > span { flex: none; max-width: 128%; transform: scaleX(.78); }
+.card-label {
+  position: relative;
+  margin-block: auto;
+  padding: 3px 0;
+  font-size: clamp(9px, 12cqw, 14px);
+  font-weight: 750;
+}
+.check { position: absolute; top: 0; right: 2px; font-size: .7rem; font-weight: 900; }
+.word-card.revealed .word { text-decoration: line-through; text-decoration-thickness: 2px; }
+button.word-card:hover { filter: brightness(1.06); border-color: white; }
+button.word-card:active { transform: translateY(1px); }
 .host-tools { margin-top: 14px; }
 
 dialog { max-width: min(420px, calc(100% - 24px)); padding: 20px; color: var(--ink); background: #29243e; border: 1px solid #6c5d8c; border-radius: 14px; }
@@ -145,7 +185,8 @@ dialog .actions { margin-top: 14px; }
 .compact .clue-display strong { font-size: .75rem; }
 .compact .board-panel { margin-top: 4px; }
 .compact .word-grid { gap: 3px; }
+.compact .word-card::before { inset: 0; border: 0; border-radius: 3px; }
 .compact .word-card { min-height: 26px; padding: 1px; gap: 0; border-radius: 4px; border-width: 1px; }
-.compact .word { font-size: clamp(.48rem, 3vw, .74rem); }
-.compact .card-label { font-size: .5rem; }
+.compact .word { padding: 0; font-size: clamp(7px, 14cqw, 12px); }
+.compact .card-label { padding: 0; font-size: .5rem; }
 .compact .check { display: none; }

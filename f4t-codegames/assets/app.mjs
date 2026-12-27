@@ -283,7 +283,9 @@ function renderCards(state, key, canGuess) {
       tile.title = `Guess ${card.word}`;
       tile.addEventListener('click', () => dispatch('guess', { index }));
     }
-    tile.append(element('span', 'word', card.word));
+    const label = element('span', 'word');
+    label.append(element('span', '', card.word));
+    tile.append(label);
     if (type) tile.append(element('span', 'card-label', `${symbols[type]} ${names[type]}`));
     if (card.revealed) {
       tile.classList.add('revealed');
