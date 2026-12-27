@@ -21,7 +21,7 @@ Run `node --test test/game.test.mjs` to verify the game rules and hidden board s
 Host this folder on HTTPS with `index.html`, `icon.png`, and `assets/` together. Follow the [developer mode guide](../app-store/ReadMe.md) to register the hosted URL in a Free4Talk room. Start a match with two people, swap roles, and try adding someone mid-match. Verify that only clue givers see unrevealed card types, the match pauses when there’s no clue giver or no guesser, and the minimized board ignores game input. Follow the [publishing guide](../app-store/Publish.md) when the room test passes.
 
 - **Store name** CodeGames
-- **Store description** Give one-word clues in voice chat and race the other team to find five words. Relay cards let you keep guessing.
+- **Store description** Give one-word clues in voice chat and race the other team to find five words. Avoid the black card or lose instantly.
 
 ## Game files
 

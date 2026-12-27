@@ -1,12 +1,12 @@
-import { WORDS } from './words.mjs';
+import { WORDS } from './words.mjs?v=words-1';
 
-export const TEAMS = ['violet', 'amber'];
+export const TEAMS = ['blue', 'red'];
 export const TARGET = 5;
 const ROLES = ['giver', 'guesser'];
 
 const BOARD_TYPES = [
-  ...Array(TARGET).fill('violet'), ...Array(TARGET).fill('amber'),
-  ...Array(4).fill('blank'), ...Array(2).fill('relay'),
+  ...Array(TARGET).fill('blue'), ...Array(TARGET).fill('red'),
+  ...Array(4).fill('blank'), 'relay', 'black',
 ];
 
 function shuffle(items, random) {
@@ -180,8 +180,12 @@ function playTurn(state, player, action) {
   card.revealed = true;
   state.lastMove = { type: 'guess', team: state.active, index: action.index };
   if (card.type === 'relay') return null;
-  if (TEAMS.includes(card.type) && score(state.cards, card.type) === TARGET) {
+  if (card.type === 'black') {
+    state.winner = TEAMS.find(team => team !== state.active);
+  } else if (TEAMS.includes(card.type) && score(state.cards, card.type) === TARGET) {
     state.winner = card.type;
+  }
+  if (state.winner) {
     state.phase = 'finished';
     state.guesses = 0;
   } else if (card.type !== state.active || --state.guesses === 0) {

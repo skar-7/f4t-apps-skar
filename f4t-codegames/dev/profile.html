@@ -4,11 +4,15 @@
   <title>Local participant</title>
   <style>
     body { margin: 0; color: #e9e9f1; font: 600 13px/22px system-ui; white-space: nowrap; }
+    body.avatar { display: grid; place-items: center; height: 26px; background: #d4c1ff; color: #23163e; font-weight: 800; }
   </style>
   <script type="module">
     const id = new URLSearchParams(location.search).get('id');
     const names = ['Remy', 'Morgan', 'Ari', 'Casey', 'Sky'];
-    document.body.textContent = names[Number(id?.split('-')[1]) - 1] ?? 'Local player';
+    const name = names[Number(id?.split('-')[1]) - 1] ?? 'Local player';
+    const avatar = new URLSearchParams(location.search).get('type') === 'avatar';
+    document.body.classList.toggle('avatar', avatar);
+    document.body.textContent = avatar ? name[0] : name;
   </script>
   <body></body>
 </html>

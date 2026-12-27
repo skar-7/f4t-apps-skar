@@ -1,7 +1,7 @@
-import { applyAction, createLobby, publicState, updateRoster } from './game.mjs';
-import { connect } from './free4talk.mjs';
+import { applyAction, createLobby, publicState, updateRoster } from './game.mjs?v=words-1';
+import { connect } from './free4talk.mjs?v=avatars-1';
 
-const CHANNEL = 'word-relay-v1';
+const CHANNEL = 'word-relay-v2';
 const validId = id => typeof id === 'string' && id.length > 0 && !id.includes('|');
 
 export function startSession(render) {

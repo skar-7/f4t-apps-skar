@@ -55,19 +55,21 @@ export function connect(onMessage) {
   };
 }
 
-function previewProfile(id) {
+function previewProfile(type, id, styles) {
   const iframe = document.createElement('iframe');
   const url = new URL('../dev/profile.html', import.meta.url);
-  url.search = new URLSearchParams({ type: 'name', id, ...profileStyles });
+  url.search = new URLSearchParams({ type, id, ...styles });
   iframe.src = url.href;
   iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin');
   return iframe;
 }
 
-export function profile(id) {
-  const iframe = preview ? previewProfile(id) : free4talk().createClientIframe('name', id, profileStyles);
-  iframe.title = 'Free4Talk participant name';
+export function profile(id, type = 'name') {
+  const avatar = type === 'avatar';
+  const styles = avatar ? { width: '26px', height: '26px', overflow: 'hidden' } : profileStyles;
+  const iframe = preview ? previewProfile(type, id, styles) : free4talk().createClientIframe(type, id, styles);
+  iframe.title = 'Free4Talk participant ' + type;
   iframe.tabIndex = -1;
-  iframe.className = 'profile';
+  iframe.className = avatar ? 'profile avatar' : 'profile';
   return iframe;
 }

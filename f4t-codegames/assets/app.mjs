@@ -1,16 +1,14 @@
-import { TEAMS, TARGET, duoPartner, parseClue, score, turnPlayers } from './game.mjs';
-import { local, profile } from './free4talk.mjs';
-import { startSession } from './session.mjs';
+import { TEAMS, TARGET, duoPartner, parseClue, score, turnPlayers } from './game.mjs?v=words-1';
+import { local, profile } from './free4talk.mjs?v=avatars-1';
+import { startSession } from './session.mjs?v=words-1';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
 const board = $('board');
 const teams = $('teams');
 const hostTools = $('host-tools');
-// Keep the team IDs used in Free4Talk messages stable across releases.
-const colors = { violet: 'blue', amber: 'red' };
-const names = { violet: 'Blue', amber: 'Red', relay: 'Relay', blank: 'Blank' };
-const symbols = { violet: '◆', amber: '●', relay: '↗', blank: '—' };
+const names = { blue: 'Blue', red: 'Red', relay: 'Relay', blank: 'Blank', black: 'Black' };
+const symbols = { black: '?', blue: '◆', red: '●', relay: '↗', blank: '—' };
 let rosterSignature = '';
 let rendered;
 let draft = { turn: '', word: '', count: '2' };
@@ -92,7 +90,7 @@ function renderTeams({ state, player, host, owner, minimized }) {
 
   const canChange = state.phase !== 'finished';
   for (const team of TEAMS) {
-    const panel = element('section', `team-panel ${colors[team]}`);
+    const panel = element('section', `team-panel ${team}`);
     panel.append(element('h3', '', `${symbols[team]} ${names[team]}`));
     for (const role of ['giver', 'guesser']) {
       const group = element('div', 'role-group');
@@ -100,10 +98,12 @@ function renderTeams({ state, player, host, owner, minimized }) {
       group.append(element('h4', '', role === 'giver' ? 'Clue giver' : 'Guessers'));
       for (const member of roster) {
         const row = element('div', 'person');
-        row.append(profile(member.id));
-        if (member.id === player?.id) row.append(element('span', 'person-tag', 'You'));
-        if (member.id === owner) row.append(element('span', 'person-tag', 'Host'));
-        if (!member.online) row.append(element('span', 'person-tag', 'Away'));
+        row.append(profile(member.id, 'avatar'), profile(member.id));
+        const tags = element('span', 'person-tags');
+        if (member.id === player?.id) tags.append(element('span', 'person-tag', 'You'));
+        if (member.id === owner) tags.append(element('span', 'person-tag', 'Host'));
+        if (!member.online) tags.append(element('span', 'person-tag', 'Away'));
+        if (tags.childElementCount) row.append(tags);
         group.append(row);
       }
       if (canChange) {
@@ -150,7 +150,7 @@ function renderMatch({ state, player, key, host, minimized }) {
 
   const scores = element('div', 'scores');
   for (const team of TEAMS) {
-    const chip = element('div', `score ${colors[team]}`);
+    const chip = element('div', `score ${team}`);
     chip.append(element('span', 'score-name', `${symbols[team]} ${names[team]}`),
       element('span', 'score-count', `${score(state.cards, team)} / ${TARGET}`));
     scores.append(chip);
@@ -209,6 +209,7 @@ function describeMove(state) {
   const { lastMove, cards } = state;
   if (lastMove.type === 'pass') return `${names[lastMove.team]} passed.`;
   const card = cards[lastMove.index];
+  if (card.type === 'black') return `${names[lastMove.team]} picked the black card (${card.word}) and lost immediately.`;
   if (card.type === 'relay') return `${card.word} is a relay. Keep guessing.`;
   if (card.type === 'blank') return `${card.word} was blank.`;
   return `${card.word} counts for ${names[card.type]}.`;
@@ -276,7 +277,7 @@ function renderCards(state, key, canGuess) {
   state.cards.forEach((card, index) => {
     const type = card.type || key?.[index];
     const playable = canGuess && !card.revealed;
-    const tile = element(playable ? 'button' : 'div', `word-card ${colors[type] || type || 'hidden-card'}`);
+    const tile = element(playable ? 'button' : 'div', `word-card ${type || 'hidden-card'}`);
     if (playable) {
       tile.type = 'button';
       tile.dataset.focus = `card-${index}`;
