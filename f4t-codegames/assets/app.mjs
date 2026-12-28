@@ -1,6 +1,7 @@
-import { TEAMS, TARGET, duoPartner, parseClue, score, turnPlayers } from './game.mjs?v=lobby-2';
+import { gameSound } from './sound.mjs?v=3';
+import { TEAMS, TARGET, duoPartner, parseClue, score, turnPlayers } from './game.mjs?v=log-1';
 import { local, profile } from './free4talk.mjs?v=avatars-1';
-import { startSession } from './session.mjs?v=lobby-2';
+import { startSession } from './session.mjs?v=log-1';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');
@@ -10,6 +11,37 @@ const hostTools = $('host-tools');
 const names = { blue: 'Blue', red: 'Red', relay: 'Relay', blank: 'Blank', black: 'Black' };
 const symbols = { black: '?', blue: '◆', red: '●', relay: '↗', blank: '—' };
 let rosterSignature = '';
+const updateSound = gameSound(document.getElementById('sound'));
+const music = new Audio();
+music.preload = 'none';
+music.src = new URL('./better-days.mp3', import.meta.url).href;
+music.loop = true;
+music.volume = 0.12;
+let musicAllowed = false;
+const musicButton = $('music');
+
+function setMusic(enabled) {
+  musicButton.setAttribute('aria-pressed', String(enabled));
+  musicButton.textContent = enabled ? 'Music on' : 'Music off';
+}
+
+function syncMusic() {
+  if (!musicAllowed || musicButton.getAttribute('aria-pressed') !== 'true') {
+    music.pause();
+    return;
+  }
+  music.play().catch(error => {
+    if (error.name === 'AbortError') return;
+    setMusic(false);
+    musicButton.textContent = 'Retry music';
+  });
+}
+
+musicButton.addEventListener('click', () => {
+  setMusic(musicButton.getAttribute('aria-pressed') !== 'true');
+  syncMusic();
+});
+
 let rendered;
 let draft = { turn: '', word: '', count: '2' };
 
@@ -198,14 +230,16 @@ function renderMatch({ state, player, key, host, minimized }) {
     const actions = element('div', 'actions turn-actions');
     if (canGuess) actions.append(button('Pass turn', () => dispatch('pass'), { focus: 'pass', secondary: true }));
     const partner = duoPartner(state.players, player);
-    if (partner) actions.append(button('Swap roles', () => dispatch('swap', { partner: partner.id }), {
+    if (partner) actions.append(button('Swap role', () => dispatch('swap', { partner: partner.id }), {
       focus: 'swap', secondary: true,
     }));
-    actions.append(button('Change team or role', () => {
+    actions.append(button('Change team/role', () => {
       teams.scrollIntoView({ block: 'nearest' });
       teams.querySelector('button:not(:disabled)')?.focus({ preventScroll: true });
     }, { focus: 'change-seats', secondary: true }));
-    turn.append(actions);
+    const controls = turn.querySelector('.clue-form');
+    if (controls) controls.append(...actions.children);
+    else turn.append(actions);
   }
   if (state.lastMove && !minimized) turn.append(element('p', 'last-move', describeMove(state)));
   stage.append(turn);
@@ -285,6 +319,37 @@ function clueControls(cards) {
   return controls;
 }
 
+function renderHistory(state, minimized) {
+  const history = state?.history || [];
+  $('history').hidden = minimized || !history.length;
+  const list = $('history-list');
+  if (!history.length) {
+    list.replaceChildren();
+    return;
+  }
+  if (minimized || list.dataset.revision === state.matchId + ':' + state.revision) return;
+  list.dataset.revision = state.matchId + ':' + state.revision;
+  $('history-count').textContent = String(history.length);
+  const rows = [];
+  for (const entry of [...history].reverse()) {
+    const row = element('div', 'log-row ' + entry.team);
+    const avatar = profile(entry.giver, 'avatar');
+    avatar.title = names[entry.team] + ' clue giver';
+    row.append(avatar, element('strong', '', names[entry.team]),
+      element('b', 'log-clue', entry.word), element('span', 'log-limit', String(entry.count)));
+    for (const pick of entry.picks) {
+      const card = state.cards[pick.index];
+      const chip = element('span', 'log-pick ' + card.type);
+      chip.append(profile(pick.player, 'avatar'), element('span', '', card.word));
+      chip.title = names[card.type];
+      row.append(chip);
+    }
+    if (entry.passed) row.append(element('span', 'detail', 'Passed'));
+    rows.push(row);
+  }
+  list.replaceChildren(...rows);
+}
+
 function renderCards(state, key, canGuess) {
   board.hidden = false;
   const grid = element('div', 'word-grid');
@@ -315,6 +380,12 @@ function renderCards(state, key, canGuess) {
 
 function render(view) {
   if (rendered && Object.keys(view).every(name => view[name] === rendered[name])) return;
+  const allowMusic = !view.minimized && view.state?.phase === "playing";
+  if (musicAllowed !== allowMusic) {
+    musicAllowed = allowMusic;
+    syncMusic();
+  }
+  updateSound(rendered, view);
   rendered = view;
   const focus = document.activeElement?.dataset.focus;
   const range = document.activeElement instanceof HTMLInputElement
@@ -327,6 +398,7 @@ function render(view) {
   }
   $('notice').hidden = !error || minimized;
   $('notice').textContent = error;
+  renderHistory(state, minimized);
   stage.replaceChildren();
   board.hidden = true;
   hostTools.hidden = true;

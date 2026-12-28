@@ -102,9 +102,10 @@ h1, h2, h3, h4, p { margin: 0; }
 .clue-display strong { color: #e4d3ff; font-size: 1.05rem; text-transform: uppercase; overflow-wrap: anywhere; }
 .clue-display span { color: var(--muted); font-size: .8rem; }
 .clue-form { display: flex; align-items: end; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.clue-form .button.secondary { padding-inline: 8px; font-size: .75rem; }
 .clue-form label { display: grid; gap: 4px; color: var(--muted); font-size: .75rem; }
 .clue-form input, .clue-form select { height: 36px; min-width: 65px; color: var(--ink); background: #191729; border: 1px solid #675e7e; border-radius: 7px; padding: 5px 8px; font-size: 1rem; }
-.clue-form input { width: clamp(100px, 36vw, 150px); height: 40px; }
+.clue-form input { width: clamp(100px, 36vw, 170px); height: 40px; }
 .clue-error { flex-basis: 100%; color: #ffd8bf; font-size: .8rem; }
 
 .board-panel {
@@ -201,3 +202,16 @@ dialog .actions { margin-top: 14px; }
 .compact .word { padding: 0; font-size: clamp(7px, 14cqw, 12px); }
 .compact .card-label { padding: 0; font-size: .5rem; }
 .compact .check { display: none; }
+
+.history { margin-top: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.history summary { cursor: pointer; padding: 9px 12px; font-weight: 700; }
+#history-count { color: var(--muted); font-size: .8rem; }
+#history-list { max-height: 190px; overflow: auto; }
+.log-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 8px; border-top: 1px solid var(--line); border-left: 4px solid var(--team-color); color: var(--team-color); font-size: .8rem; }
+.log-clue, .log-limit, .log-pick { background: white; color: #151526; text-transform: uppercase; padding: 4px 7px; border-radius: 5px; overflow-wrap: anywhere; }
+.log-limit { border-radius: 50%; font-weight: 800; }
+.log-pick { display: inline-flex; align-items: center; gap: 4px; background: var(--team-color); font-weight: 700; padding: 2px 6px 2px 2px; }
+.log-pick.blank { background: #ffd5ae; }
+.log-pick.relay { background: #83e5cd; }
+.log-pick.black { background: #333; color: white; }
+.log-row .avatar { width: 26px; flex: none; }

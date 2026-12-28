@@ -188,3 +188,17 @@ test('only the lobby host can reset or shuffle the room into playable teams', ()
     assert.match(act('0', 'randomizeTeams'), /lobby/);
   }
 });
+
+test('late joiners see earlier clues, guesses and passes without the hidden key', () => {
+  const { state, act } = match();
+  const index = state.cards.findIndex(card => card.type === 'relay');
+  assert.equal(act('host', 'clue', { word: 'woodland', count: 3 }), null);
+  assert.equal(act('blue-guesser', 'guess', { index }), null);
+  assert.equal(act('blue-guesser', 'pass'), null);
+  assert.equal(act('red-giver', 'clue', { word: 'sunshine', count: 1 }), null);
+  const snapshot = publicState(state);
+  assert.deepEqual(snapshot.history[0], { word: 'woodland', count: 3, team: 'blue',
+    giver: 'host', picks: [{ index, player: 'blue-guesser' }], passed: true });
+  assert.equal(snapshot.history[1].word, 'sunshine');
+  assert.ok(snapshot.cards.every(card => card.revealed || card.type === null));
+});

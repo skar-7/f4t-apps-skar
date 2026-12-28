@@ -1,4 +1,4 @@
-import { applyAction, createLobby, publicState, updateRoster } from './game.mjs?v=lobby-2';
+import { applyAction, createLobby, publicState, updateRoster } from './game.mjs?v=log-1';
 import { connect } from './free4talk.mjs?v=avatars-1';
 
 const CHANNEL = 'word-relay-v2';

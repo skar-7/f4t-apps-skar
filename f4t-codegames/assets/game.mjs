@@ -21,7 +21,7 @@ function shuffle(items, random) {
 export function createLobby(matchId, revision = 0) {
   return {
     matchId, revision, keyVersion: 0, phase: 'lobby', players: new Map(), cards: [],
-    active: null, turn: 0, clue: null, guesses: 0, winner: null, lastMove: null,
+    active: null, turn: 0, clue: null, guesses: 0, winner: null, lastMove: null, history: [],
   };
 }
 
@@ -175,6 +175,7 @@ function playTurn(state, player, action) {
     if (!giver.includes(player) || state.clue) return 'The active clue giver posts one clue per turn.';
     const { clue, error } = parseClue(state.cards, action.word, action.count);
     if (error) return error;
+    state.history.push({ ...clue, team: state.active, giver: player.id, picks: [] });
     state.clue = clue;
     state.guesses = clue.count;
     state.lastMove = null;
@@ -183,6 +184,7 @@ function playTurn(state, player, action) {
 
   if (!guesser.includes(player) || !state.clue) return 'Wait for the clue and your guessing turn.';
   if (action.type === 'pass') {
+    state.history.at(-1).passed = true;
     state.lastMove = { type: 'pass', team: state.active };
     nextTurn(state);
     return null;
@@ -191,6 +193,7 @@ function playTurn(state, player, action) {
   const card = state.cards[action.index];
   if (!card || card.revealed) return 'Choose an unrevealed card.';
 
+  state.history.at(-1).picks.push({ index: action.index, player: player.id });
   card.revealed = true;
   state.lastMove = { type: 'guess', team: state.active, index: action.index };
   if (card.type === 'relay') return null;
@@ -224,6 +227,7 @@ export function publicState(state) {
   const { matchId, revision, keyVersion, phase, players, cards, active, turn, clue, guesses, winner, lastMove } = state;
   return {
     matchId, revision, keyVersion, phase, active, turn, clue, guesses, winner, lastMove,
+    history: state.history.map(entry => ({ ...entry, picks: [...entry.picks] })),
     players: [...players.values()].map(player => ({ ...player })),
     cards: cards.map(({ word, type, revealed }) => ({
       word, revealed, type: revealed || winner ? type : null,

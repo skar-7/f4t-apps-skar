@@ -6,17 +6,23 @@
     <meta name="theme-color" content="#141324">
     <title>CodeGames</title>
     <link rel="icon" href="./icon.png" type="image/png">
-    <link rel="stylesheet" href="./assets/styles.css?v=turn-1">
-    <script type="module" src="./assets/app.mjs?v=lobby-2"></script>
+    <link rel="stylesheet" href="./assets/styles.css?v=log-1">
+    <script type="module" src="./assets/app.mjs?v=log-1"></script>
   </head>
   <body>
     <main class="app" id="app">
       <header class="topbar">
         <div class="brand"><img src="./icon.png" width="44" height="44" alt=""><h1>CodeGames</h1></div>
+        <button id="music" class="button secondary" type="button" aria-pressed="false" title="Better Days by LAKEY INSPIRED">Music off</button>
+        <button id="sound" class="button secondary" type="button" aria-pressed="true">SFX on</button>
         <button id="help" class="button secondary" type="button" aria-haspopup="dialog">How to play</button>
       </header>
       <div id="notice" class="notice" role="status" hidden></div>
       <section id="stage" class="stage" aria-labelledby="stage-title"></section>
+      <details id="history" class="history" hidden>
+        <summary>Game log <span id="history-count"></span></summary>
+        <div id="history-list"></div>
+      </details>
       <section id="board" class="board-panel" aria-label="Word board" hidden></section>
       <section id="teams" class="teams" aria-label="Teams" hidden></section>
       <div id="host-tools" class="host-tools" hidden></div>
