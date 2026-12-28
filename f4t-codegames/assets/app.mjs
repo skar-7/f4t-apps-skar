@@ -1,7 +1,7 @@
 import { gameSound } from './sound.mjs?v=3';
 import { TEAMS, TARGET, duoPartner, parseClue, score, turnPlayers } from './game.mjs?v=log-1';
 import { local, profile } from './free4talk.mjs?v=avatars-1';
-import { startSession } from './session.mjs?v=usage-1';
+import { startSession } from './session.mjs?v=matches-1';
 
 const $ = id => document.getElementById(id);
 const stage = $('stage');

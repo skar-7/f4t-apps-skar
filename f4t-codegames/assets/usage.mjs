@@ -2,6 +2,7 @@
 const endpoint = 'https://script.google.com/macros/s/AKfycbyA-4xM5CGwYMFFZGirjyixq931duGJc2XM2rm1z1O_wlhZmmxTIBSk7cWDeqNbDb3-/exec';
 
 export function usageCounter(record) {
+  let hostPhase = null;
   let opened = false;
   let played = false;
   let match = null;
@@ -11,6 +12,14 @@ export function usageCounter(record) {
     if (!opened) {
       opened = true;
       record('open');
+    }
+    if (!state || !host) {
+      hostPhase = null;
+    } else if (state.phase !== hostPhase) {
+      if (state.phase === 'playing') record('match_start');
+      if (state.phase === 'finished') record('match_end');
+      if (state.phase === 'lobby' && hostPhase === 'playing') record('match_aborted');
+      hostPhase = state.phase;
     }
     if (!state) return;
     if (match !== state.matchId) {

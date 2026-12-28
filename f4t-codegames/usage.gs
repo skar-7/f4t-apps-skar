@@ -1,6 +1,6 @@
 ﻿// Install in a Google Apps Script project bound to a private spreadsheet.
 function doPost(e) {
-  const events = ['open', 'played', 'seat', 'participation'];
+  const events = ['open', 'played', 'seat', 'participation', 'match_start', 'match_end', 'match_aborted'];
   const event = e.postData.contents;
   if (!events.includes(event)) return ContentService.createTextOutput('Invalid event');
   const lock = LockService.getScriptLock();
