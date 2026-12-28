@@ -1,3 +1,4 @@
+import { logUsage } from './usage.mjs';
 import { applyAction, createLobby, publicState, updateRoster } from './game.mjs?v=log-1';
 import { connect } from './free4talk.mjs?v=avatars-1';
 
@@ -21,6 +22,7 @@ export function startSession(render) {
   const bridge = connect(receive);
 
   function update() {
+    if (ready && me && bridge) logUsage(state, me.id);
     const player = state?.players.find(item => item.id === me?.id);
     const visibleKey = player?.role === 'giver' && state?.phase === 'playing' ? key : null;
     const status = !bridge ? 'standalone' : !ready ? 'connecting' : !owner && sawOwner ? 'ended' : 'waiting';
